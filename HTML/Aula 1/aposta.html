@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GoalBet • Apostas em Futebol (Demo)</title>
+  <meta name="description" content="Demo front‑end de site de apostas em futebol. Somente para fins educativos. Não processa dinheiro real." />
+  <style>
+    :root{
+      --bg:#0f1222;
+      --card:#161a2f;
+      --muted:#8a90b2;
+      --text:#e7e9f5;
+      --primary:#5b8cff;
+      --primary-2:#3f6ef0;
+      --accent:#15ce8e;
+      --danger:#ff5b7a;
+      --warning:#ffcc66;
+      --shadow:0 10px 25px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial; color:var(--text); background:radial-gradient(1200px 800px at 80% -10%, #1b2144 0%, #0f1222 60%);
+    }
+    a{color:var(--text); text-decoration:none}
+    .container{max-width:1200px; margin:0 auto; padding:20px}
+    header{
+      position:sticky; top:0; backdrop-filter:saturate(1.2) blur(8px);
+      background:linear-gradient(180deg, rgba(15,18,34,.85), rgba(15,18,34,.35)); border-bottom:1px solid rgba(255,255,255,.06); z-index:50
+    }
+    .nav{display:flex; align-items:center; justify-content:space-between; gap:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{width:38px; height:38px; border-radius:12px; background:linear-gradient(135deg,var(--primary),#78ffd6); display:grid; place-items:center; box-shadow:var(--shadow)}
+    .logo span{font-weight:800; color:#0a0d1f}
+    .brand h1{font-size:18px; margin:0; letter-spacing:.3px}
+    .actions{display:flex; gap:10px; align-items:center}
+    .btn{display:inline-flex; align-items:center; gap:8px; padding:10px 14px; border-radius:12px; background:var(--primary); color:#fff; border:0; cursor:pointer; transition:.2s transform, .2s opacity}
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#232742; color:var(--text)}
+    .btn.ghost{background:transparent; border:1px solid rgba(255,255,255,.12)}
+
+    .grid{display:grid; grid-template-columns:1.2fr .8fr; gap:20px; align-items:start}
+    @media (max-width: 980px){.grid{grid-template-columns:1fr}}
+
+    .hero{margin:22px 0 10px; display:flex; gap:16px; align-items:center; justify-content:space-between}
+    .hero .info{display:flex; align-items:center; gap:16px}
+    .status{font-size:12px; color:var(--muted)}
+    .tag{padding:6px 10px; border-radius:999px; background:#1f2446; border:1px solid rgba(255,255,255,.08); color:#b6c0ff}
+
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:var(--radius); box-shadow:var(--shadow)}
+    .card h3{margin:0 0 8px}
+
+    .sportsbook{padding:16px}
+    .filters{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px}
+    .input, select{background:#0f1328; border:1px solid rgba(255,255,255,.12); color:var(--text); padding:10px 12px; border-radius:12px; outline:none}
+
+    .match{display:grid; grid-template-columns:1fr auto; gap:10px; padding:14px; border-radius:14px; border:1px solid rgba(255,255,255,.06); background:linear-gradient(180deg,#161a2f,#13172a)}
+    .match + .match{margin-top:10px}
+    .teams{display:flex; gap:12px; align-items:center}
+    .badge{width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:#242a52; font-size:12px; color:#b9c4ff}
+    .meta{font-size:12px; color:var(--muted)}
+
+    .odds{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+    .odd-btn{background:#0f1328; border:1px solid rgba(255,255,255,.12); color:var(--text); padding:10px; border-radius:12px; cursor:pointer; display:flex; align-items:center; justify-content:space-between}
+    .odd-btn strong{font-size:14px}
+    .odd-btn small{color:var(--muted)}
+    .odd-btn.active{outline:2px solid var(--accent); background:#0e1822}
+
+    .betslip{position:sticky; top:88px; padding:16px}
+    .betslip .header{display:flex; align-items:center; justify-content:space-between}
+    .list{display:flex; flex-direction:column; gap:10px; margin:12px 0}
+    .ticket{background:#0f1328; border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:12px; display:grid; grid-template-columns:1fr auto; gap:10px}
+    .ticket .title{font-size:14px}
+    .remove{background:transparent; border:0; color:var(--danger); cursor:pointer}
+    .totals{display:grid; gap:8px; background:#0f1328; border:1px solid rgba(255,255,255,.12); padding:12px; border-radius:12px}
+    .row{display:flex; align-items:center; justify-content:space-between; font-size:14px}
+
+    .stake{display:flex; gap:8px}
+    .stake input{flex:1}
+    .cta{width:100%; padding:12px 14px; border-radius:12px; border:0; background:var(--accent); color:#07271b; font-weight:700; cursor:pointer}
+
+    footer{margin:30px 0; color:var(--muted); font-size:12px}
+    .notice{background:#0f1328; border:1px solid rgba(255,255,255,.12); padding:14px; border-radius:12px}
+    .age{display:flex; align-items:center; gap:8px; margin-top:8px; font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo"><span>GB</span></div>
+        <h1>GoalBet <span class="status">• Demo</span></h1>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="toggle-theme" title="Alternar tema">Tema</button>
+        <button class="btn secondary" title="Entrar">Entrar</button>
+        <button class="btn" title="Criar conta">Criar conta</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="info">
+        <span class="tag">Futebol</span>
+        <div>
+          <div style="font-weight:700">Próximos jogos</div>
+          <div class="status">Selecione um palpite para adicionar ao seu bilhete</div>
+        </div>
+      </div>
+      <div class="status">Moeda de exibição: <strong>BRL (R$)</strong></div>
+    </section>
+
+    <div class="grid">
+      <!-- COLUNA ESQUERDA: LISTA DE JOGOS -->
+      <section class="card sportsbook">
+        <div class="filters">
+          <input id="search" class="input" placeholder="Buscar time ou liga..." />
+          <select id="market">
+            <option value="1x2">Mercado: Resultado (1x2)</option>
+            <option value="dupla">Mercado: Dupla chance</option>
+            <option value="over25">Mercado: Mais/Menos 2.5 gols</option>
+          </select>
+          <select id="sort">
+            <option value="time">Ordenar: horário</option>
+            <option value="az">Ordenar: A-Z</option>
+            <option value="odds">Ordenar: odds (maior)</option>
+          </select>
+        </div>
+
+        <div id="matches"></div>
+      </section>
+
+      <!-- COLUNA DIREITA: BILHETE DE APOSTAS -->
+      <aside class="card betslip">
+        <div class="header">
+          <h3 style="margin:0">Bilhete</h3>
+          <small id="legs">0 seleções</small>
+        </div>
+
+        <div class="list" id="slip-list"></div>
+
+        <div class="totals">
+          <div class="row"><span>Tipo</span><strong>Acumulada</strong></div>
+          <div class="row"><span>Odds combinadas</span><strong id="combined-odds">1.00</strong></div>
+          <div class="row stake">
+            <span style="align-self:center">Aposta (R$)</span>
+            <input id="stake" class="input" type="number" min="0" step="1" value="10" />
+          </div>
+          <div class="row"><span>Retorno potencial</span><strong id="payout">R$ 10,00</strong></div>
+          <label class="age"><input type="checkbox" id="ageCheck"> Confirmo ter 18 anos ou mais</label>
+          <button id="place-bet" class="cta" disabled>Fazer aposta</button>
+        </div>
+
+        <div class="notice" style="margin-top:12px">
+          <strong>Atenção:</strong> Este é um projeto <em>demo</em> apenas para fins educativos. Não há dinheiro real nem processamento de pagamentos.
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <div class="notice">
+        <strong>Jogue com responsabilidade.</strong> Estabeleça limites. Se o jogo deixar de ser diversão, pare. Ajuda: <a href="#">Centros de apoio</a>.
+        <br />© <span id="year"></span> GoalBet Demo — Feito em HTML/CSS/JS puro.
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // ==========================
+    // DADOS DE EXEMPLO (poderia vir de API)
+    // ==========================
+    const matchesData = [
+      { id: 'm1', league:'Brasileirão', time:'Hoje 19:00', a:'Flamengo', b:'Palmeiras', markets:{
+          '1x2': { a:1.95, d:3.35, b:3.60 },
+          'dupla': { a:1.25, d:1.28, b:1.35 },
+          'over25': { over:1.85, under:1.95 }
+      }},
+      { id: 'm2', league:'La Liga', time:'Hoje 21:30', a:'Real Madrid', b:'Sevilla', markets:{
+          '1x2': { a:1.72, d:3.80, b:4.60 },
+          'dupla': { a:1.18, d:1.30, b:1.42 },
+          'over25': { over:1.90, under:1.90 }
+      }},
+      { id: 'm3', league:'Premier League', time:'Amanhã 13:00', a:'Manchester City', b:'Chelsea', markets:{
+          '1x2': { a:1.88, d:3.65, b:3.90 },
+          'dupla': { a:1.22, d:1.30, b:1.40 },
+          'over25': { over:1.92, under:1.88 }
+      }},
+      { id: 'm4', league:'Serie A', time:'Amanhã 16:00', a:'Milan', b:'Juventus', markets:{
+          '1x2': { a:2.45, d:3.10, b:2.90 },
+          'dupla': { a:1.36, d:1.28, b:1.34 },
+          'over25': { over:2.10, under:1.75 }
+      }},
+    ];
+
+    // ==========================
+    // ESTADO DA APLICAÇÃO
+    // ==========================
+    const state = {
+      market: '1x2',
+      query: '',
+      sort: 'time',
+      selections: [], // {matchId, label, odd}
+      stake: 10,
+    };
+
+    const el = id => document.getElementById(id);
+
+    // ==========================
+    // RENDERIZAÇÃO DOS JOGOS
+    // ==========================
+    function renderMatches(){
+      const root = el('matches');
+      root.innerHTML = '';
+
+      // Filtro
+      const q = state.query.toLowerCase();
+      let list = matchesData.filter(m => (
+        m.a.toLowerCase().includes(q) || m.b.toLowerCase().includes(q) || m.league.toLowerCase().includes(q)
+      ));
+
+      // Ordenação
+      if(state.sort==='az') list.sort((x,y)=> (x.a+x.b).localeCompare(y.a+y.b));
+      if(state.sort==='odds') list.sort((x,y)=> {
+        const oddsX = Object.values(x.markets['1x2']).reduce((a,b)=> Math.max(a,b),0);
+        const oddsY = Object.values(y.markets['1x2']).reduce((a,b)=> Math.max(a,b),0);
+        return oddsY - oddsX;
+      });
+      // (padrão: por horário, já definido nos dados)
+
+      list.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'match';
+
+        const left = document.createElement('div');
+        left.innerHTML = `
+          <div class="teams">
+            <span class="badge">${m.a[0]}</span>
+            <strong>${m.a}</strong>
+            <span class="meta">vs</span>
+            <strong>${m.b}</strong>
+            <span class="badge">${m.b[0]}</span>
+          </div>
+          <div class="meta">${m.league} • ${m.time}</div>
+        `;
+
+        const right = document.createElement('div');
+        right.className = 'odds';
+
+        if(state.market==='1x2'){
+          right.append(
+            createOddBtn(m,'1', `${m.a}`, m.markets['1x2'].a),
+            createOddBtn(m,'X', 'Empate', m.markets['1x2'].d),
+            createOddBtn(m,'2', `${m.b}`, m.markets['1x2'].b),
+          );
+        }
+        if(state.market==='dupla'){
+          right.append(
+            createOddBtn(m,'1X', `${m.a} ou Empate`, m.markets['dupla'].a),
+            createOddBtn(m,'12', `${m.a} ou ${m.b}`, m.markets['dupla'].d),
+            createOddBtn(m,'X2', `Empate ou ${m.b}`, m.markets['dupla'].b),
+          );
+        }
+        if(state.market==='over25'){
+          right.append(
+            createOddBtn(m,'Mais 2.5', 'Mais de 2.5 gols', m.markets['over25'].over),
+            createOddBtn(m,'Menos 2.5', 'Menos de 2.5 gols', m.markets['over25'].under),
+            ghostDiv()
+          );
+        }
+
+        card.append(left,right);
+        root.append(card);
+      })
+    }
+
+    function ghostDiv(){
+      const d = document.createElement('div');
+      d.style.opacity = .25; d.style.border='1px dashed rgba(255,255,255,.12)'; d.style.borderRadius='12px';
+      return d;
+    }
+
+    function createOddBtn(match, code, label, odd){
+      const btn = document.createElement('button');
+      btn.className = 'odd-btn';
+      btn.innerHTML = `<small>${code}</small><strong>${odd.toFixed(2)}</strong>`;
+      btn.title = label;
+      btn.addEventListener('click', ()=>{
+        addSelection({ matchId: match.id, label: `${match.a} vs ${match.b} — ${code} (${label})`, odd });
+        highlight(btn);
+      });
+      return btn;
+    }
+    function highlight(elm){ elm.classList.add('active'); setTimeout(()=> elm.classList.remove('active'), 600); }
+
+    // ==========================
+    // BILHETE
+    // ==========================
+    function addSelection(sel){
+      // Evita duplicatas do mesmo jogo/mercado
+      const exists = state.selections.find(s=> s.matchId===sel.matchId && s.label===sel.label);
+      if(exists) return;
+      state.selections.push(sel);
+      renderSlip();
+    }
+    function removeSelection(index){
+      state.selections.splice(index,1);
+      renderSlip();
+    }
+
+    function renderSlip(){
+      el('legs').textContent = `${state.selections.length} seleção${state.selections.length!==1?'es':''}`;
+      const list = el('slip-list');
+      list.innerHTML = '';
+
+      state.selections.forEach((s,i)=>{
+        const t = document.createElement('div');
+        t.className = 'ticket';
+        t.innerHTML = `
+          <div>
+            <div class="title">${s.label}</div>
+            <div class="meta">Odd: <strong>${s.odd.toFixed(2)}</strong></div>
+          </div>
+          <div>
+            <button class="remove" title="Remover" aria-label="Remover" onclick="removeSelection(${i})">✕</button>
+          </div>
+        `;
+        list.append(t);
+      });
+
+      const combined = state.selections.reduce((acc, s)=> acc * s.odd, 1) || 1;
+      el('combined-odds').textContent = combined.toFixed(2);
+      const payout = state.stake * combined;
+      el('payout').textContent = formatBRL(payout);
+
+      el('place-bet').disabled = !(el('ageCheck').checked && state.selections.length>0 && state.stake>0);
+    }
+
+    function formatBRL(value){
+      return value.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    }
+
+    // ==========================
+    // EVENTOS DE UI
+    // ==========================
+    el('search').addEventListener('input', (e)=>{ state.query = e.target.value; renderMatches(); });
+    el('market').addEventListener('change', (e)=>{ state.market = e.target.value; renderMatches(); });
+    el('sort').addEventListener('change', (e)=>{ state.sort = e.target.value; renderMatches(); });
+    el('stake').addEventListener('input', (e)=>{ state.stake = Math.max(0, Number(e.target.value||0)); renderSlip(); });
+    el('ageCheck').addEventListener('change', renderSlip);
+
+    // FAZER APOSTA (DEMO)
+    el('place-bet').addEventListener('click', ()=>{
+      if(el('place-bet').disabled) return;
+      const ref = Math.random().toString(36).slice(2,8).toUpperCase();
+      alert(`Aposta registrada (DEMO)\nReferência: ${ref}\nSeleções: ${state.selections.length}\nValor: ${formatBRL(state.stake)}\nRetorno potencial: ${el('payout').textContent}`);
+      state.selections = []; renderSlip();
+    });
+
+    // Tema claro/escuro (simples): alterna gradientes
+    document.getElementById('toggle-theme').addEventListener('click', ()=>{
+      const dark = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#0f1222';
+      if(dark){
+        document.documentElement.style.setProperty('--bg','#f6f7fb');
+        document.documentElement.style.setProperty('--card','#ffffff');
+        document.body.style.background = 'linear-gradient(180deg,#f6f7fb,#e9edff)';
+        document.documentElement.style.setProperty('--text','#0d1024');
+      }else{
+        document.documentElement.style.setProperty('--bg','#0f1222');
+        document.documentElement.style.setProperty('--card','#161a2f');
+        document.body.style.background = 'radial-gradient(1200px 800px at 80% -10%, #1b2144 0%, #0f1222 60%)';
+        document.documentElement.style.setProperty('--text','#e7e9f5');
+      }
+    });
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', ()=>{
+      document.getElementById('year').textContent = new Date().getFullYear();
+      renderMatches();
+      renderSlip();
+    });
+  </script>
+</body>
+</html>
